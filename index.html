@@ -5,7 +5,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AAGAMINGCAFE</title>
-<style>
+<style><link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#20283a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
 *{box-sizing:border-box}
 body{margin:0;background:#10131b;color:white;font-family:Arial,sans-serif}
 header{background:#20283a;padding:22px 16px}
