@@ -1,10 +1,11 @@
 
-const CACHE_NAME = "aagamingcafe-v1";
+const CACHE_NAME = "aagamingcafe-v2";
 
 const FILES = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./icon.svg"
 ];
 
 self.addEventListener("install", event => {
@@ -29,9 +30,9 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.method === "GET") {
     event.respondWith(
-      caches.match(event.request).then(cached =>
-        cached || fetch(event.request)
-      )
+      caches.match(event.request).then(cached => {
+        return cached || fetch(event.request);
+      })
     );
   }
 });
