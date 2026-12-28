@@ -1,0 +1,10 @@
+{
+  "name": "AAGAMINGCAFE",
+  "short_name": "AAGAMINGCAFE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10131b",
+  "theme_color": "#20283a",
+  "description": "AAGAMINGCAFE Billing and Stock Management"
+}
