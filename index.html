@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAGAMINGCAFE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131b;color:white;font-family:Arial,sans-serif}
+header{background:#20283a;padding:22px 16px}
+header h2{margin:0;color:#54d68b}
+header p{margin:6px 0 0;color:#bbb}
+main{padding:15px;max-width:650px;margin:auto}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card,.panel{background:#20283a;padding:16px;border-radius:12px;margin-bottom:12px}
+.card small{color:#bbb}
+.card h2{margin:8px 0 0;color:#54d68b}
+h3{margin-top:0}
+button{background:#32c879;color:#08130d;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer}
+button.secondary{background:#39445b;color:white}
+button.danger{background:#b83d4d;color:white}
+input,select{width:100%;padding:13px;margin:7px 0 12px;border-radius:8px;border:1px solid #45516a;background:#141a27;color:white}
+label{color:#bbb;font-size:13px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+nav button{padding:12px 4px}
+section{display:none}
+section.active{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:9px 4px;border-bottom:1px solid #39445b}
+.total{font-size:23px;color:#54d68b;font-weight:bold}
+.full{width:100%}
+.itemrow{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#receipt{background:white;color:#111;padding:16px;border-radius:8px}
+#receipt button{margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+<h2>🎮 AAGAMINGCAFE</h2>
+<p>Goindwal Sahib | Cafe Management</p>
+</header>
+
+<main>
+<div class="cards">
+<div class="card"><small>Today's Sales</small><h2 id="sales">₹0</h2></div>
+<div class="card"><small>Total Bills</small><h2 id="billcount">0</h2></div>
+</div>
+
+<nav>
+<button onclick="show('billing')">🧾 Billing</button>
+<button class="secondary" onclick="show('stock')">📦 Stock</button>
+<button class="secondary" onclick="show('history')">📊 Reports</button>
+</nav>
+
+<section id="billing" class="active">
+<div class="panel">
+<h3>Create New Bill</h3>
+<label>Customer Name</label>
+<input id="customer" placeholder="Customer name (optional)">
+
+<label>Select Item</label>
+<select id="product">
+<option value="Gaming - 30 Minutes|60">Gaming - 30 Minutes - ₹60</option>
+<option value="Gaming - 1 Hour|100">Gaming - 1 Hour - ₹100</option>
+</select>
+<label>Quantity</label>
+<input id="qty" type="number" min="1" value="1">
+<button class="full" onclick="addItem()">+ Add to Bill</button>
+</div>
+
+<div class="panel">
+<h3>Bill Items</h3>
+<div id="cart">No items added</div>
+<hr>
+<p>Total Amount</p>
+<div class="total" id="total">₹0</div>
+<br>
+<button class="full" onclick="finishBill()">SAVE BILL & PRINT</button>
+</div>
+<div id="receipt"></div>
+</section>
+
+<section id="stock">
+<div class="panel">
+<h3>Add Food / Beverage</h3>
+<label>Product Name</label>
+<input id="pname" placeholder="e.g. Cold Drink">
+<label>Selling Price (₹)</label>
+<input id="price" type="number" placeholder="30">
+<label>Available Stock</label>
+<input id="quantity" type="number" placeholder="20">
+<button class="full" onclick="addProduct()">ADD PRODUCT</button>
+</div>
+<div class="panel">
+<h3>Inventory</h3>
+<div id="inventory"></div>
+</div>
+</section>
+
+<section id="history">
+<div class="panel">
+<h3>Sales History</h3>
+<div id="historylist"></div>
+<button class="secondary full" onclick="exportData()">EXPORT DATA</button>
+</div>
+</section>
+</main>
+
+<script>
+let products=JSON.parse(localStorage.getItem('aac_products')||'[]');
+let bills=JSON.parse(localStorage.getItem('aac_bills')||'[]');
+let cart=[];
+
+function save(){
+localStorage.setItem('aac_products',JSON.stringify(products));
+localStorage.setItem('aac_bills',JSON.stringify(bills));
+}
+
+function show(id){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.add('secondary'));
+event.target.classList.remove('secondary');
+render();
+}
+
+function addItem(){
+let v=document.getElementById('product').value.split('|');
+let q=Number(document.getElementById('qty').value);
+if(!q||q<1)return alert('Enter valid quantity');
+let name=v[0],price=Number(v[1]);
+cart.push({name,price,qty:q});
+renderCart();
+}
+
+function renderCart(){
+let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+document.getElementById('cart').innerHTML=cart.length?
+cart.map((i,n)=>`<div class="itemrow"><span>${i.name} × ${i.qty}</span><span>₹${i.price*i.qty} <button class="danger" onclick="removeItem(${n})">X</button></span></div>`).join(''):'No items added';
+document.getElementById('total').innerText='₹'+total;
+}
+
+function removeItem(n){cart.splice(n,1);renderCart();}
+
+function addProduct(){
+let name=document.getElementById('pname').value.trim();
+let price=Number(document.getElementById('price').value);
+let qty=Number(document.getElementById('quantity').value);
+if(!name||price<=0||qty<0)return alert('Enter valid product details');
+products.push({name,price,qty});
+save();render();
+document.getElementById('pname').value='';
+document.getElementById('price').value='';
+document.getElementById('quantity').value='';
+alert('Product added!');
+}
+
+function render(){
+let today=new Date().toDateString();
+let todays=bills.filter(b=>new Date(b.date).toDateString()===today);
+document.getElementById('sales').innerText='₹'+todays.reduce((s,b)=>s+b.total,0);
+document.getElementById('billcount').innerText=todays.length;
+
+document.getElementById('product').innerHTML=
+'<option value="Gaming - 30 Minutes|60">Gaming - 30 Minutes - ₹60</option>'+
+'<option value="Gaming - 1 Hour|100">Gaming - 1 Hour - ₹100</option>'+
+products.map((p,n)=>`<option value="${p.name}|${p.price}">${p.name} - ₹${p.price} (Stock: ${p.qty})</option>`).join('');
+
+document.getElementById('inventory').innerHTML=products.length?
+products.map((p,n)=>`<div class="itemrow"><span>${p.name}<br>₹${p.price} | Stock: ${p.qty}</span><button class="secondary" onclick="restock(${n})">+ Stock</button></div><hr>`).join(''):'No products yet';
+
+document.getElementById('historylist').innerHTML=bills.length?
+[...bills].reverse().map(b=>`<div class="itemrow"><span>${b.customer||'Customer'}<br><small>${new Date(b.date).toLocaleString()}</small></span><b>₹${b.total}</b></div><hr>`).join(''):'No bills yet';
+renderCart();
+}
+
+function restock(n){
+let q=Number(prompt('Enter stock to add'));
+if(!q||q<1)return;
+products[n].qty+=q;save();render();
+}
+
+function finishBill(){
+if(!cart.length)return alert('Add items first');
+for(let item of cart){
+let p=products.find(x=>x.name===item.name);
+if(p&&p.qty<item.qty)return alert('Not enough stock: '+p.name);
+}
+cart.forEach(item=>{
+let p=products.find(x=>x.name===item.name);
+if(p)p.qty-=item.qty;
+});
+let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+let bill={
+customer:document.getElementById('customer').value,
+items:[...cart],total,date:new Date().toISOString()
+};
+bills.push(bill);save();
+
+document.getElementById('receipt').innerHTML=
+`<h2>AAGAMINGCAFE</h2>
+<p>Goindwal Sahib</p>
+<p>Customer: ${bill.customer||'Walk-in'}</p>
+<p>${new Date().toLocaleString()}</p><hr>
+${cart.map(i=>`<p>${i.name} × ${i.qty} = ₹${i.price*i.qty}</p>`).join('')}
+<hr><h2>TOTAL: ₹${total}</h2>
+<p>Thank you! Visit Again!</p>
+<button onclick="window.print()">PRINT RECEIPT</button>`;
+cart=[];document.getElementById('customer').value='';
+render();alert('Bill saved successfully!');
+}
+
+function exportData(){
+let data={products,bills};
+let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='AAGAMINGCAFE-backup.json';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+render();
+</script>
+</body>
+</html>
