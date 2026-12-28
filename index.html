@@ -1,61 +1,36 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AAGAMINGCAFE</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#20283a">
-<meta name="mobile-web-app-capable" content="yes">
-
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
-</script>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AAGAMINGCAFE</title>
-<style><link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#20283a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
-</script>
+<style>
 *{box-sizing:border-box}
 body{margin:0;background:#10131b;color:white;font-family:Arial,sans-serif}
-header{background:#20283a;padding:22px 16px}
-header h2{margin:0;color:#54d68b}
-header p{margin:6px 0 0;color:#bbb}
-main{padding:15px;max-width:650px;margin:auto}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card,.panel{background:#20283a;padding:16px;border-radius:12px;margin-bottom:12px}
-.card small{color:#bbb}
-.card h2{margin:8px 0 0;color:#54d68b}
-h3{margin-top:0}
-button{background:#32c879;color:#08130d;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer}
+header{background:#20283a;padding:20px}
+header h2{color:#54d68b;margin:0}
+main{padding:14px;max-width:700px;margin:auto}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+button{background:#32c879;color:#08130d;border:0;padding:12px;border-radius:8px;font-weight:bold}
 button.secondary{background:#39445b;color:white}
 button.danger{background:#b83d4d;color:white}
-input,select{width:100%;padding:13px;margin:7px 0 12px;border-radius:8px;border:1px solid #45516a;background:#141a27;color:white}
+input,select{width:100%;padding:12px;margin:7px 0 12px;background:#141a27;color:white;border:1px solid #45516a;border-radius:8px}
 label{color:#bbb;font-size:13px}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
-nav button{padding:12px 4px}
+.panel,.card{background:#20283a;padding:15px;border-radius:12px;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card small{color:#bbb}
+.card h2{color:#54d68b;margin:8px 0}
 section{display:none}
 section.active{display:block}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:9px 4px;border-bottom:1px solid #39445b}
-.total{font-size:23px;color:#54d68b;font-weight:bold}
 .full{width:100%}
-.itemrow{display:flex;justify-content:space-between;gap:8px;align-items:center}
-#receipt{background:white;color:#111;padding:16px;border-radius:8px}
-#receipt button{margin-top:10px}
+.total{font-size:24px;color:#54d68b;font-weight:bold}
+.itemrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #39445b}
+.timer{font-size:38px;text-align:center;color:#54d68b;padding:20px}
+.small{font-size:12px;color:#bbb}
 </style>
 </head>
 <body>
@@ -63,187 +38,325 @@ td,th{text-align:left;padding:9px 4px;border-bottom:1px solid #39445b}
 <h2>🎮 AAGAMINGCAFE</h2>
 <p>Goindwal Sahib | Cafe Management</p>
 </header>
-
 <main>
+
 <div class="cards">
-<div class="card"><small>Today's Sales</small><h2 id="sales">₹0</h2></div>
-<div class="card"><small>Total Bills</small><h2 id="billcount">0</h2></div>
+<div class="card"><small>Today's Income</small><h2 id="todayIncome">₹0</h2></div>
+<div class="card"><small>Today's Expenses</small><h2 id="todayExpense">₹0</h2></div>
 </div>
 
 <nav>
 <button onclick="show('billing')">🧾 Billing</button>
-<button class="secondary" onclick="show('stock')">📦 Stock</button>
-<button class="secondary" onclick="show('history')">📊 Reports</button>
+<button class="secondary" onclick="show('menu')">🍔 Menu</button>
+<button class="secondary" onclick="show('gaming')">🎮 Gaming</button>
+<button class="secondary" onclick="show('expenses')">💰 Expenses</button>
+<button class="secondary" onclick="show('reports')">📊 Reports</button>
+<button class="secondary" onclick="show('history')">📜 History</button>
 </nav>
 
 <section id="billing" class="active">
 <div class="panel">
-<h3>Create New Bill</h3>
+<h3>🧾 Create Bill</h3>
 <label>Customer Name</label>
-<input id="customer" placeholder="Customer name (optional)">
-
+<input id="customer" placeholder="Customer name">
 <label>Select Item</label>
-<select id="product">
-<option value="Gaming - 30 Minutes|60">Gaming - 30 Minutes - ₹60</option>
-<option value="Gaming - 1 Hour|100">Gaming - 1 Hour - ₹100</option>
-</select>
+<select id="product"></select>
 <label>Quantity</label>
-<input id="qty" type="number" min="1" value="1">
-<button class="full" onclick="addItem()">+ Add to Bill</button>
+<input id="qty" type="number" value="1" min="1">
+<button class="full" onclick="addItem()">+ Add Item</button>
 </div>
-
 <div class="panel">
 <h3>Bill Items</h3>
-<div id="cart">No items added</div>
+<div id="cart"></div>
 <hr>
-<p>Total Amount</p>
 <div class="total" id="total">₹0</div>
-<br>
 <button class="full" onclick="finishBill()">SAVE BILL & PRINT</button>
-</div>
 <div id="receipt"></div>
+</div>
 </section>
 
-<section id="stock">
+<section id="menu">
 <div class="panel">
-<h3>Add Food / Beverage</h3>
+<h3>🍔 Add Food / Beverage</h3>
 <label>Product Name</label>
-<input id="pname" placeholder="e.g. Cold Drink">
+<input id="pname" placeholder="Cold drink, burger, chips...">
+<label>Category</label>
+<select id="category">
+<option>Food</option>
+<option>Beverage</option>
+<option>Snacks</option>
+<option>Other</option>
+</select>
 <label>Selling Price (₹)</label>
-<input id="price" type="number" placeholder="30">
-<label>Available Stock</label>
+<input id="price" type="number" placeholder="50">
+<label>Buying Cost per item (₹)</label>
+<input id="cost" type="number" placeholder="30">
+<label>Opening Stock</label>
 <input id="quantity" type="number" placeholder="20">
 <button class="full" onclick="addProduct()">ADD PRODUCT</button>
 </div>
 <div class="panel">
-<h3>Inventory</h3>
+<h3>📦 Menu & Stock</h3>
 <div id="inventory"></div>
+</div>
+</section>
+
+<section id="gaming">
+<div class="panel">
+<h3>🎮 Gaming Timer</h3>
+<label>Gaming Price</label>
+<select id="gameRate">
+<option value="60">30 Minutes - ₹60</option>
+<option value="100">1 Hour - ₹100</option>
+</select>
+<div class="timer" id="timer">00:00:00</div>
+<p id="gameStatus">Gaming session not started</p>
+<button class="full" id="startBtn" onclick="startGame()">START SESSION</button>
+<button class="full danger" onclick="stopGame()">STOP & ADD TO BILL</button>
+<p class="small">30 min ₹60 | 1 hour ₹100. After one hour, each additional 30 minutes costs ₹60.</p>
+</div>
+</section>
+
+<section id="expenses">
+<div class="panel">
+<h3>💰 Add Daily Expense</h3>
+<label>Expense Name</label>
+<input id="expenseName" placeholder="Electricity, rent, staff...">
+<label>Amount (₹)</label>
+<input id="expenseAmount" type="number" placeholder="500">
+<button class="full" onclick="addExpense()">SAVE EXPENSE</button>
+</div>
+<div class="panel">
+<h3>Recent Expenses</h3>
+<div id="expenseList"></div>
+</div>
+</section>
+
+<section id="reports">
+<div class="panel">
+<h3>📊 Monthly Profit Report</h3>
+<label>Select Month</label>
+<input id="reportMonth" type="month" onchange="render()">
+<div class="cards">
+<div class="card"><small>Total Sales</small><h2 id="rSales">₹0</h2></div>
+<div class="card"><small>Expenses</small><h2 id="rExpenses">₹0</h2></div>
+<div class="card"><small>Gaming Income</small><h2 id="rGaming">₹0</h2></div>
+<div class="card"><small>Food & Drink Income</small><h2 id="rFood">₹0</h2></div>
+<div class="card"><small>Stock Cost</small><h2 id="rCost">₹0</h2></div>
+<div class="card"><small>Net Profit</small><h2 id="rProfit">₹0</h2></div>
+</div>
+<p class="small">Net profit = sales minus recorded stock cost and expenses. Historical items without recorded purchase costs are not included in stock cost.</p>
 </div>
 </section>
 
 <section id="history">
 <div class="panel">
-<h3>Sales History</h3>
-<div id="historylist"></div>
-<button class="secondary full" onclick="exportData()">EXPORT DATA</button>
+<h3>📜 Bill History</h3>
+<div id="historyList"></div>
+</div>
+<div class="panel">
+<h3>💾 Backup & Restore</h3>
+<button class="full" onclick="exportData()">DOWNLOAD BACKUP</button>
+<label>Restore backup file</label>
+<input type="file" id="backupFile" accept=".json">
+<button class="full secondary" onclick="importData()">RESTORE BACKUP</button>
 </div>
 </section>
-</main>
 
+</main>
 <script>
-let products=JSON.parse(localStorage.getItem('aac_products')||'[]');
-let bills=JSON.parse(localStorage.getItem('aac_bills')||'[]');
+const get=(key,def)=>JSON.parse(localStorage.getItem(key)||JSON.stringify(def));
+let products=get('aac_products',[]);
+let bills=get('aac_bills',[]);
+let expenses=get('aac_expenses',[]);
 let cart=[];
+let gameStart=0;
+let gameRate=60;
+let gameInterval=null;
 
 function save(){
 localStorage.setItem('aac_products',JSON.stringify(products));
 localStorage.setItem('aac_bills',JSON.stringify(bills));
+localStorage.setItem('aac_expenses',JSON.stringify(expenses));
 }
-
+function money(n){return '₹'+Number(n||0).toFixed(2)}
 function show(id){
 document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.add('secondary'));
-event.target.classList.remove('secondary');
+document.querySelectorAll('nav button').forEach(b=>{
+if(b.getAttribute('onclick')==="show('"+id+"')")b.classList.remove('secondary');
+});
 render();
 }
-
-function addItem(){
-let v=document.getElementById('product').value.split('|');
-let q=Number(document.getElementById('qty').value);
-if(!q||q<1)return alert('Enter valid quantity');
-let name=v[0],price=Number(v[1]);
-cart.push({name,price,qty:q});
-renderCart();
-}
-
-function renderCart(){
-let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
-document.getElementById('cart').innerHTML=cart.length?
-cart.map((i,n)=>`<div class="itemrow"><span>${i.name} × ${i.qty}</span><span>₹${i.price*i.qty} <button class="danger" onclick="removeItem(${n})">X</button></span></div>`).join(''):'No items added';
-document.getElementById('total').innerText='₹'+total;
-}
-
-function removeItem(n){cart.splice(n,1);renderCart();}
-
 function addProduct(){
 let name=document.getElementById('pname').value.trim();
 let price=Number(document.getElementById('price').value);
+let cost=Number(document.getElementById('cost').value);
 let qty=Number(document.getElementById('quantity').value);
-if(!name||price<=0||qty<0)return alert('Enter valid product details');
-products.push({name,price,qty});
+let category=document.getElementById('category').value;
+if(!name||price<=0||cost<0||qty<0)return alert('Enter valid details');
+products.push({name,price,cost,qty,category});
 save();render();
-document.getElementById('pname').value='';
-document.getElementById('price').value='';
-document.getElementById('quantity').value='';
+['pname','price','cost','quantity'].forEach(id=>document.getElementById(id).value='');
 alert('Product added!');
 }
-
-function render(){
-let today=new Date().toDateString();
-let todays=bills.filter(b=>new Date(b.date).toDateString()===today);
-document.getElementById('sales').innerText='₹'+todays.reduce((s,b)=>s+b.total,0);
-document.getElementById('billcount').innerText=todays.length;
-
-document.getElementById('product').innerHTML=
-'<option value="Gaming - 30 Minutes|60">Gaming - 30 Minutes - ₹60</option>'+
-'<option value="Gaming - 1 Hour|100">Gaming - 1 Hour - ₹100</option>'+
-products.map((p,n)=>`<option value="${p.name}|${p.price}">${p.name} - ₹${p.price} (Stock: ${p.qty})</option>`).join('');
-
-document.getElementById('inventory').innerHTML=products.length?
-products.map((p,n)=>`<div class="itemrow"><span>${p.name}<br>₹${p.price} | Stock: ${p.qty}</span><button class="secondary" onclick="restock(${n})">+ Stock</button></div><hr>`).join(''):'No products yet';
-
-document.getElementById('historylist').innerHTML=bills.length?
-[...bills].reverse().map(b=>`<div class="itemrow"><span>${b.customer||'Customer'}<br><small>${new Date(b.date).toLocaleString()}</small></span><b>₹${b.total}</b></div><hr>`).join(''):'No bills yet';
-renderCart();
-}
-
 function restock(n){
-let q=Number(prompt('Enter stock to add'));
+let q=Number(prompt('Enter stock quantity to add'));
 if(!q||q<1)return;
 products[n].qty+=q;save();render();
 }
-
+function addItem(){
+let value=document.getElementById('product').value;
+if(!value)return alert('Add a product first');
+let [type,index]=value.split(':');
+let q=Number(document.getElementById('qty').value);
+if(q<1)return alert('Enter valid quantity');
+let item;
+if(type==='p'){
+let p=products[Number(index)];
+if(p.qty<q)return alert('Not enough stock');
+item={name:p.name,price:p.price,cost:p.cost||0,qty:q,category:p.category||'Food'};
+}else{
+let rate=Number(index);
+item={name:rate===60?'Gaming - 30 Minutes':'Gaming - 1 Hour',price:rate,cost:0,qty:q,category:'Gaming'};
+}
+cart.push(item);renderCart();
+}
+function renderCart(){
+document.getElementById('cart').innerHTML=cart.map((i,n)=>
+`<div class="itemrow"><span>${i.name} × ${i.qty}</span><span>${money(i.price*i.qty)} <button class="danger" onclick="removeItem(${n})">X</button></span></div>`
+).join('')||'No items added';
+document.getElementById('total').innerText=money(cart.reduce((s,i)=>s+i.price*i.qty,0));
+}
+function removeItem(n){cart.splice(n,1);renderCart()}
 function finishBill(){
 if(!cart.length)return alert('Add items first');
-for(let item of cart){
-let p=products.find(x=>x.name===item.name);
-if(p&&p.qty<item.qty)return alert('Not enough stock: '+p.name);
+for(let i of cart){
+let p=products.find(p=>p.name===i.name);
+if(p&&p.qty<i.qty)return alert('Not enough stock: '+p.name);
 }
-cart.forEach(item=>{
-let p=products.find(x=>x.name===item.name);
-if(p)p.qty-=item.qty;
+cart.forEach(i=>{
+let p=products.find(p=>p.name===i.name);
+if(p)p.qty-=i.qty;
 });
-let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
-let bill={
-customer:document.getElementById('customer').value,
-items:[...cart],total,date:new Date().toISOString()
-};
+let bill={customer:document.getElementById('customer').value,items:[...cart],total:cart.reduce((s,i)=>s+i.price*i.qty,0),date:new Date().toISOString()};
 bills.push(bill);save();
-
 document.getElementById('receipt').innerHTML=
-`<h2>AAGAMINGCAFE</h2>
-<p>Goindwal Sahib</p>
+`<h3>AAGAMINGCAFE</h3><p>Goindwal Sahib</p>
 <p>Customer: ${bill.customer||'Walk-in'}</p>
 <p>${new Date().toLocaleString()}</p><hr>
-${cart.map(i=>`<p>${i.name} × ${i.qty} = ₹${i.price*i.qty}</p>`).join('')}
-<hr><h2>TOTAL: ₹${total}</h2>
-<p>Thank you! Visit Again!</p>
+${bill.items.map(i=>`<p>${i.name} × ${i.qty} = ${money(i.price*i.qty)}</p>`).join('')}
+<hr><h2>TOTAL: ${money(bill.total)}</h2><p>Thank you! Visit Again!</p>
 <button onclick="window.print()">PRINT RECEIPT</button>`;
 cart=[];document.getElementById('customer').value='';
-render();alert('Bill saved successfully!');
+render();alert('Bill saved!');
 }
-
+function startGame(){
+if(gameStart)return alert('Session already running');
+gameRate=Number(document.getElementById('gameRate').value);
+gameStart=Date.now();
+document.getElementById('gameStatus').innerText='Gaming session running';
+document.getElementById('startBtn').disabled=true;
+gameInterval=setInterval(updateTimer,1000);
+updateTimer();
+}
+function updateTimer(){
+if(!gameStart)return;
+let seconds=Math.floor((Date.now()-gameStart)/1000);
+let h=Math.floor(seconds/3600);
+let m=Math.floor(seconds%3600/60);
+let s=seconds%60;
+document.getElementById('timer').innerText=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
+}
+function stopGame(){
+if(!gameStart)return alert('No active session');
+let minutes=Math.max(1,Math.ceil((Date.now()-gameStart)/60000));
+let charge=minutes<=30?60:minutes<=60?100:100+Math.ceil((minutes-60)/30)*60;
+clearInterval(gameInterval);gameInterval=null;gameStart=0;
+cart.push({name:'Gaming Session ('+minutes+' min)',price:charge,cost:0,qty:1,category:'Gaming'});
+document.getElementById('gameStatus').innerText='Session finished. Charge: '+money(charge);
+document.getElementById('timer').innerText='00:00:00';
+document.getElementById('startBtn').disabled=false;
+renderCart();show('billing');
+alert('Gaming charge added to bill: '+money(charge));
+}
+function addExpense(){
+let name=document.getElementById('expenseName').value.trim();
+let amount=Number(document.getElementById('expenseAmount').value);
+if(!name||amount<=0)return alert('Enter valid expense');
+expenses.push({name,amount,date:new Date().toISOString()});
+save();render();
+document.getElementById('expenseName').value='';
+document.getElementById('expenseAmount').value='';
+alert('Expense saved');
+}
+function render(){
+let now=new Date();
+let today=now.toDateString();
+let daily=bills.filter(b=>new Date(b.date).toDateString()===today);
+let dailyExpenses=expenses.filter(e=>new Date(e.date).toDateString()===today);
+document.getElementById('todayIncome').innerText=money(daily.reduce((s,b)=>s+b.total,0));
+document.getElementById('todayExpense').innerText=money(dailyExpenses.reduce((s,e)=>s+e.amount,0));
+document.getElementById('product').innerHTML=
+'<option value="">Choose item</option>'+
+'<option value="g:60">Gaming - 30 Minutes - ₹60</option>'+
+'<option value="g:100">Gaming - 1 Hour - ₹100</option>'+
+products.map((p,n)=>`<option value="p:${n}">${p.name} - ${money(p.price)} (Stock ${p.qty})</option>`).join('');
+document.getElementById('inventory').innerHTML=products.map((p,n)=>
+`<div class="itemrow"><span>${p.name}<br><small>${p.category||'Other'} | ${money(p.price)} | Cost ${money(p.cost)} | Stock ${p.qty}</small></span><button class="secondary" onclick="restock(${n})">+ Stock</button></div>`
+).join('')||'No products yet';
+document.getElementById('expenseList').innerHTML=[...expenses].reverse().slice(0,30).map(e=>
+`<div class="itemrow"><span>${e.name}<br><small>${new Date(e.date).toLocaleDateString()}</small></span><b>${money(e.amount)}</b></div>`
+).join('')||'No expenses';
+document.getElementById('historyList').innerHTML=[...bills].reverse().slice(0,50).map(b=>
+`<div class="itemrow"><span>${b.customer||'Walk-in'}<br><small>${new Date(b.date).toLocaleString()}</small></span><b>${money(b.total)}</b></div>`
+).join('')||'No bills yet';
+let month=document.getElementById('reportMonth').value||now.toISOString().slice(0,7);
+document.getElementById('reportMonth').value=month;
+let mb=bills.filter(b=>b.date.slice(0,7)===month);
+let me=expenses.filter(e=>e.date.slice(0,7)===month);
+let sales=mb.reduce((s,b)=>s+b.total,0);
+let expense=me.reduce((s,e)=>s+e.amount,0);
+let gaming=0,food=0,cost=0;
+mb.forEach(b=>(b.items||[]).forEach(i=>{
+if(i.category==='Gaming'||i.name.startsWith('Gaming'))gaming+=i.price*i.qty;
+else food+=i.price*i.qty;
+cost+=(i.cost||0)*i.qty;
+}));
+document.getElementById('rSales').innerText=money(sales);
+document.getElementById('rExpenses').innerText=money(expense);
+document.getElementById('rGaming').innerText=money(gaming);
+document.getElementById('rFood').innerText=money(food);
+document.getElementById('rCost').innerText=money(cost);
+document.getElementById('rProfit').innerText=money(sales-cost-expense);
+renderCart();
+}
 function exportData(){
-let data={products,bills};
+let data={products,bills,expenses};
 let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-let a=document.createElement('a');
-a.href=URL.createObjectURL(blob);
-a.download='AAGAMINGCAFE-backup.json';
-a.click();
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download='AAGAMINGCAFE-backup.json';a.click();
 URL.revokeObjectURL(a.href);
 }
-
+function importData(){
+let file=document.getElementById('backupFile').files[0];
+if(!file)return alert('Choose a backup file');
+let reader=new FileReader();
+reader.onload=()=>{
+try{
+let d=JSON.parse(reader.result);
+if(!Array.isArray(d.products)||!Array.isArray(d.bills))throw Error();
+if(!confirm('Restore backup? Current data will be replaced.'))return;
+products=d.products;bills=d.bills;expenses=Array.isArray(d.expenses)?d.expenses:[];
+save();render();alert('Backup restored');
+}catch(e){alert('Invalid backup file');}
+};
+reader.readAsText(file);
+}
+if('serviceWorker' in navigator){
+window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+}
 render();
 </script>
 </body>
