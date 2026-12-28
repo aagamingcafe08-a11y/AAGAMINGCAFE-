@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "aagamingcafe-v2";
+const CACHE_NAME = "aagamingcafe-v3";
 
 const FILES = [
   "./",
@@ -19,8 +19,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
+        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
       )
     )
   );
@@ -28,11 +27,12 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method === "GET") {
+  if (event.request.mode === "navigate") {
     event.respondWith(
-      caches.match(event.request).then(cached => {
-        return cached || fetch(event.request);
-      })
+      fetch(event.request).catch(() =>
+        caches.match("./index.html")
+      )
     );
   }
 });
+
