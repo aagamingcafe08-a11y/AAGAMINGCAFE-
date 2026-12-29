@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,7 +32,7 @@ section.active{display:block}
 .total{font-size:25px;color:#54d68b;font-weight:bold;margin:12px 0}
 .itemrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #39445b}
 .itemrow span{min-width:0;overflow-wrap:anywhere}
-.itemrow button{padding:8px}
+.itemrow button{padding:8px;margin:2px}
 .timer{font-size:38px;text-align:center;color:#54d68b;padding:20px}
 .small{font-size:12px;color:#bbb}
 .hero{background:linear-gradient(135deg,#263b4c,#17382f);padding:20px;border-radius:15px;margin-bottom:13px}
@@ -39,8 +40,8 @@ section.active{display:block}
 .hero p{margin:0;color:#c3d2d1;font-size:13px}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .quick button{padding:18px 8px;font-size:15px;min-height:68px}
-.statlabel{color:#bbb;font-size:12px}
 .tag{font-size:11px;padding:4px 7px;border-radius:6px;background:#35445a;color:#fff}
+.low{color:#ff7777;font-weight:bold}
 hr{border:0;border-top:1px solid #39445b}
 @media print{
 body *{visibility:hidden}
@@ -74,6 +75,7 @@ body *{visibility:hidden}
 <button onclick="show('billing')">🧾 New Bill</button>
 <button onclick="show('gaming')">🎮 Gaming Timer</button>
 <button class="secondary" onclick="show('menu')">🍔 Food & Menu</button>
+<button class="secondary" onclick="show('staff')">👥 Staff</button>
 <button class="secondary" onclick="show('expenses')">💰 Add Expense</button>
 <button class="secondary" onclick="show('reports')">📊 Reports</button>
 <button class="secondary" onclick="show('history')">📜 Bill History</button>
@@ -84,6 +86,7 @@ body *{visibility:hidden}
 <button class="secondary" onclick="show('home')">🏠 Home</button>
 <button onclick="show('billing')">🧾 Billing</button>
 <button class="secondary" onclick="show('menu')">🍔 Menu</button>
+<button class="secondary" onclick="show('staff')">👥 Staff</button>
 <button class="secondary" onclick="show('gaming')">🎮 Gaming</button>
 <button class="secondary" onclick="show('expenses')">💰 Expenses</button>
 <button class="secondary" onclick="show('reports')">📊 Reports</button>
@@ -96,6 +99,8 @@ body *{visibility:hidden}
 <p class="small" id="editNotice"></p>
 <label>Customer Name</label>
 <input id="customer" placeholder="Customer name">
+<label>Staff Member</label>
+<select id="billStaff"><option value="">No staff selected</option></select>
 <label>Select Item</label>
 <select id="product"></select>
 <label>Quantity</label>
@@ -116,27 +121,51 @@ body *{visibility:hidden}
 
 <section id="menu">
 <div class="panel">
-<h3>🍔 Add Food / Beverage</h3>
+<h3 id="productFormHeading">🍔 Add Food / Beverage</h3>
 <label>Product Name</label>
 <input id="pname" placeholder="Cold drink, burger, chips...">
 <label>Category</label>
-<select id="category"><option>Food</option><option>Beverage</option><option>Snacks</option><option>Other</option></select>
+<select id="category">
+<option>Food</option><option>Beverage</option><option>Snacks</option><option>Other</option>
+</select>
 <label>Selling Price (₹)</label>
 <input id="price" type="number" placeholder="50">
 <label>Buying Cost per item (₹)</label>
 <input id="cost" type="number" placeholder="30">
 <label>Opening Stock</label>
 <input id="quantity" type="number" placeholder="20">
-<button class="full" onclick="addProduct()">ADD PRODUCT</button>
+<button class="full" id="productSaveButton" onclick="addProduct()">ADD PRODUCT</button>
+<button class="full secondary" id="productCancelButton" style="display:none" onclick="cancelProductEdit()">CANCEL EDIT</button>
 </div>
-<div class="panel"><h3>📦 Menu & Stock</h3><div id="inventory"></div></div>
+<div class="panel">
+<h3>📦 Menu & Stock</h3>
+<p class="small">Use Edit to change product details. Use Stock to add or reduce quantity.</p>
+<div id="inventory"></div>
+</div>
+</section>
+
+<section id="staff">
+<div class="panel">
+<h3 id="staffFormHeading">👥 Add Staff Member</h3>
+<label>Staff Name</label>
+<input id="staffName" placeholder="Enter staff name">
+<button class="full" id="staffSaveButton" onclick="addStaff()">ADD STAFF</button>
+<button class="full secondary" id="staffCancelButton" style="display:none" onclick="cancelStaffEdit()">CANCEL EDIT</button>
+</div>
+<div class="panel">
+<h3>👥 Staff List</h3>
+<div id="staffList"></div>
+</div>
 </section>
 
 <section id="gaming">
 <div class="panel">
 <h3>🎮 Gaming Timer</h3>
 <label>Gaming Price</label>
-<select id="gameRate"><option value="60">30 Minutes - ₹60</option><option value="100">1 Hour - ₹100</option></select>
+<select id="gameRate">
+<option value="60">30 Minutes - ₹60</option>
+<option value="100">1 Hour - ₹100</option>
+</select>
 <div class="timer" id="timer">00:00:00</div>
 <p id="gameStatus">Gaming session not started</p>
 <button class="full" id="startBtn" onclick="startGame()">START SESSION</button>
@@ -170,7 +199,7 @@ body *{visibility:hidden}
 <div class="card"><small>Stock Cost</small><h2 id="rCost">₹0</h2></div>
 <div class="card"><small>Net Profit</small><h2 id="rProfit">₹0</h2></div>
 </div>
-<p class="small">Net profit = sales minus recorded stock cost and expenses. Cancelled bills are excluded. Old bills without purchase costs may show incomplete profit.</p>
+<p class="small">Net profit = sales minus recorded stock cost and expenses. Cancelled bills are excluded.</p>
 </div>
 </section>
 
@@ -193,50 +222,191 @@ body *{visibility:hidden}
 </section>
 
 </main>
+
 <script>
-const get=(key,def)=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(def))}catch(e){return def}};
+const get=(key,def)=>{
+try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(def))}
+catch(e){return def}
+};
+
 let products=get('aac_products',[]);
 let bills=get('aac_bills',[]);
 let expenses=get('aac_expenses',[]);
 let drafts=get('aac_drafts',[]);
 let cancelled=get('aac_cancelled',[]);
+let staff=get('aac_staff',[]);
+
 let cart=[];
 let editingBillId=null;
 let currentDraftId=null;
+let editingProductId=null;
+let editingStaffId=null;
 let gameStart=0,gameRate=60,gameInterval=null;
 
-function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function id(){
+return Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+}
+
 function save(){
+try{
 localStorage.setItem('aac_products',JSON.stringify(products));
 localStorage.setItem('aac_bills',JSON.stringify(bills));
 localStorage.setItem('aac_expenses',JSON.stringify(expenses));
 localStorage.setItem('aac_drafts',JSON.stringify(drafts));
 localStorage.setItem('aac_cancelled',JSON.stringify(cancelled));
+localStorage.setItem('aac_staff',JSON.stringify(staff));
+return true;
+}catch(e){
+alert('Could not save data. Please make a backup and check phone storage.');
+return false;
 }
+}
+
 function money(n){return '₹'+Number(n||0).toFixed(2)}
-function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function show(id){
+
+function safe(s){
+return String(s??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function show(sectionId){
 document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
-document.getElementById(id).classList.add('active');
+document.getElementById(sectionId).classList.add('active');
 render();
 }
+
 function addProduct(){
 let name=document.getElementById('pname').value.trim();
 let price=Number(document.getElementById('price').value);
 let cost=Number(document.getElementById('cost').value);
 let qty=Number(document.getElementById('quantity').value);
 let category=document.getElementById('category').value;
-if(!name||price<=0||cost<0||qty<0||!Number.isFinite(qty))return alert('Enter valid details');
-products.push({id:id(),name,price,cost,qty,category});
-save();render();
-['pname','price','cost','quantity'].forEach(x=>document.getElementById(x).value='');
+
+if(!name||price<=0||cost<0||qty<0||!Number.isFinite(qty)||!Number.isInteger(qty)){
+return alert('Enter valid product details');
+}
+
+if(editingProductId){
+let p=products.find(x=>x.id===editingProductId);
+if(!p)return alert('Product not found');
+let old={...p};
+p.name=name;p.price=price;p.cost=cost;p.category=category;p.qty=qty;
+if(!save()){Object.assign(p,old);return;}
+alert('Product updated!');
+}else{
+let p={id:id(),name,price,cost,qty,category};
+products.push(p);
+if(!save()){products.pop();return;}
 alert('Product added!');
 }
-function restock(n){
-let q=Number(prompt('Enter stock quantity to add'));
-if(!Number.isInteger(q)||q<1)return;
-products[n].qty+=q;save();render();
+cancelProductEdit();
+render();
 }
+
+function editProduct(pid){
+let p=products.find(x=>x.id===pid);
+if(!p)return;
+editingProductId=pid;
+document.getElementById('pname').value=p.name;
+document.getElementById('price').value=p.price;
+document.getElementById('cost').value=p.cost||0;
+document.getElementById('quantity').value=p.qty;
+document.getElementById('category').value=p.category||'Other';
+document.getElementById('productFormHeading').innerText='✏️ Edit Product';
+document.getElementById('productSaveButton').innerText='SAVE CHANGES';
+document.getElementById('productCancelButton').style.display='block';
+document.getElementById('pname').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function cancelProductEdit(){
+editingProductId=null;
+['pname','price','cost','quantity'].forEach(x=>document.getElementById(x).value='');
+document.getElementById('category').value='Food';
+document.getElementById('productFormHeading').innerText='🍔 Add Food / Beverage';
+document.getElementById('productSaveButton').innerText='ADD PRODUCT';
+document.getElementById('productCancelButton').style.display='none';
+}
+
+function adjustStock(pid){
+let p=products.find(x=>x.id===pid);
+if(!p)return;
+let answer=prompt('Current stock: '+p.qty+'\nEnter quantity to add or reduce.\nExample: 5 to add, -2 to reduce.');
+if(answer===null)return;
+let change=Number(answer);
+if(!Number.isInteger(change)||change===0)return alert('Enter a whole number other than zero.');
+if(p.qty+change<0)return alert('Stock cannot be less than zero.');
+let old=p.qty;
+p.qty+=change;
+if(!save()){p.qty=old;return;}
+render();
+alert('Stock updated. New stock: '+p.qty);
+}
+
+function deleteProduct(pid){
+let p=products.find(x=>x.id===pid);
+if(!p)return;
+if(cart.some(i=>i.productId===pid))return alert('Remove this product from the current bill before deleting it.');
+if(!confirm('Delete '+p.name+' from your menu? Old bills will remain in history.'))return;
+let old=products;
+products=products.filter(x=>x.id!==pid);
+if(!save()){products=old;return;}
+if(editingProductId===pid)cancelProductEdit();
+render();
+alert('Product deleted from menu.');
+}
+
+function addStaff(){
+let name=document.getElementById('staffName').value.trim();
+if(!name)return alert('Enter staff name');
+
+if(editingStaffId){
+let s=staff.find(x=>x.id===editingStaffId);
+if(!s)return alert('Staff member not found');
+let old={...s};s.name=name;
+if(!save()){Object.assign(s,old);return;}
+alert('Staff name updated!');
+}else{
+let s={id:id(),name};
+staff.push(s);
+if(!save()){staff.pop();return;}
+alert('Staff member added!');
+}
+cancelStaffEdit();
+render();
+}
+
+function editStaff(sid){
+let s=staff.find(x=>x.id===sid);
+if(!s)return;
+editingStaffId=sid;
+document.getElementById('staffName').value=s.name;
+document.getElementById('staffFormHeading').innerText='✏️ Edit Staff Member';
+document.getElementById('staffSaveButton').innerText='SAVE CHANGES';
+document.getElementById('staffCancelButton').style.display='block';
+document.getElementById('staffName').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function cancelStaffEdit(){
+editingStaffId=null;
+document.getElementById('staffName').value='';
+document.getElementById('staffFormHeading').innerText='👥 Add Staff Member';
+document.getElementById('staffSaveButton').innerText='ADD STAFF';
+document.getElementById('staffCancelButton').style.display='none';
+}
+
+function deleteStaff(sid){
+let s=staff.find(x=>x.id===sid);
+if(!s)return;
+if(!confirm('Delete staff member '+s.name+'? Old bills will keep the saved staff name.'))return;
+let old=staff;
+staff=staff.filter(x=>x.id!==sid);
+if(!save()){staff=old;return;}
+if(editingStaffId===sid)cancelStaffEdit();
+render();
+alert('Staff member deleted.');
+}
+
 function addItem(){
 let value=document.getElementById('product').value;
 if(!value)return alert('Choose an item first');
@@ -244,6 +414,7 @@ let [type,index]=value.split(':');
 let q=Number(document.getElementById('qty').value);
 if(!Number.isInteger(q)||q<1)return alert('Enter a valid quantity');
 let item;
+
 if(type==='p'){
 let p=products[Number(index)];
 if(!p||p.qty<q)return alert('Not enough stock');
@@ -252,116 +423,216 @@ item={productId:p.id,name:p.name,price:Number(p.price),cost:Number(p.cost||0),qt
 let rate=Number(index);
 item={name:rate===60?'Gaming - 30 Minutes':'Gaming - 1 Hour',price:rate,cost:0,qty:q,category:'Gaming'};
 }
-cart.push(item);renderCart();
+cart.push(item);
+renderCart();
 }
+
 function renderCart(){
 document.getElementById('cart').innerHTML=cart.map((i,n)=>
 `<div class="itemrow"><span>${safe(i.name)} × ${i.qty}<br><small>${money(i.price)} each</small></span><span>${money(i.price*i.qty)} <button class="danger" onclick="removeItem(${n})">X</button></span></div>`
 ).join('')||'No items added';
 document.getElementById('total').innerText=money(cart.reduce((s,i)=>s+i.price*i.qty,0));
 }
+
 function removeItem(n){cart.splice(n,1);renderCart()}
+
 function findProduct(item){
 return products.find(p=>item.productId&&p.id===item.productId)||products.find(p=>p.name===item.name);
 }
+
 function changeStock(items,amount){
-items.forEach(i=>{let p=findProduct(i);if(p)p.qty+=amount*i.qty});
+items.forEach(i=>{
+let p=findProduct(i);
+if(p)p.qty+=amount*i.qty;
+});
 }
+
 function enoughStock(items){
-for(let i of items){let p=findProduct(i);if(p&&p.qty<i.qty)return p.name}
+for(let i of items){
+let p=findProduct(i);
+if(p&&p.qty<i.qty)return p.name;
+}
 return '';
 }
+
 function clearCart(){
 if(!cart.length&&!editingBillId&&!currentDraftId)return;
 if(!confirm('Clear this bill?'))return;
 cart=[];editingBillId=null;currentDraftId=null;
 document.getElementById('customer').value='';
+document.getElementById('billStaff').value='';
 document.getElementById('billHeading').innerText='🧾 Create New Bill';
 document.getElementById('editNotice').innerText='';
 renderCart();
 }
+
 function finishBill(){
 if(!cart.length)return alert('Add items first');
+
 let old=editingBillId?bills.find(b=>b.id===editingBillId):null;
+if(editingBillId&&!old)return alert('Original bill not found. Refresh the app.');
+
 if(old)changeStock(old.items||[],1);
+
 let shortage=enoughStock(cart);
 if(shortage){
 if(old)changeStock(old.items||[],-1);
 return alert('Not enough stock: '+shortage);
 }
+
 changeStock(cart,-1);
+
 let total=cart.reduce((s,i)=>s+i.price*i.qty,0);
-let bill={id:old?old.id:id(),customer:document.getElementById('customer').value,items:cart.map(i=>({...i})),total,date:old?old.date:new Date().toISOString(),updatedAt:new Date().toISOString(),status:'paid'};
-if(old)bills[bills.indexOf(old)]=bill;else bills.push(bill);
-save();
+let staffId=document.getElementById('billStaff').value;
+let selectedStaff=staff.find(s=>s.id===staffId);
+
+let bill={
+id:old?old.id:id(),
+customer:document.getElementById('customer').value,
+staffId:selectedStaff?selectedStaff.id:'',
+staffName:selectedStaff?selectedStaff.name:'',
+items:cart.map(i=>({...i})),
+total,
+date:old?old.date:new Date().toISOString(),
+updatedAt:new Date().toISOString(),
+status:'paid'
+};
+
+if(old)bills[bills.indexOf(old)]=bill;
+else bills.push(bill);
+
+if(!save()){
+if(old){
+bills[bills.indexOf(bill)]=old;
+}else{
+bills.pop();
+}
+changeStock(cart,1);
+if(old)changeStock(old.items||[],-1);
+return;
+}
+
 if(currentDraftId)drafts=drafts.filter(d=>d.id!==currentDraftId);
 currentDraftId=null;editingBillId=null;
-let receipt=`<h2>AAGAMINGCAFE</h2><p>Goindwal Sahib</p><p>Customer: ${safe(bill.customer||'Walk-in')}</p><p>${new Date().toLocaleString()}</p><hr>`;
+
+let receipt=`<h2>AAGAMINGCAFE</h2><p>Goindwal Sahib</p><p>Customer: ${safe(bill.customer||'Walk-in')}</p><p>Staff: ${safe(bill.staffName||'Not selected')}</p><p>${new Date().toLocaleString()}</p><hr>`;
 receipt+=bill.items.map(i=>`<p>${safe(i.name)} × ${i.qty} = ${money(i.price*i.qty)}</p>`).join('');
 receipt+=`<hr><h2>TOTAL: ${money(bill.total)}</h2><p>Thank you! Visit Again!</p><button onclick="window.print()">PRINT RECEIPT</button>`;
 document.getElementById('printArea').innerHTML=receipt;
-cart=[];document.getElementById('customer').value='';
+
+cart=[];
+document.getElementById('customer').value='';
+document.getElementById('billStaff').value='';
 document.getElementById('billHeading').innerText='🧾 Create New Bill';
 document.getElementById('editNotice').innerText='';
-render();alert('Bill saved!');
+render();
+alert('Bill saved!');
 }
+
 function saveDraft(){
 if(!cart.length)return alert('Add items before saving a draft');
-let d={id:currentDraftId||id(),customer:document.getElementById('customer').value,items:cart.map(i=>({...i})),date:new Date().toISOString()};
+let d={
+id:currentDraftId||id(),
+customer:document.getElementById('customer').value,
+staffId:document.getElementById('billStaff').value,
+items:cart.map(i=>({...i})),
+date:new Date().toISOString()
+};
+let oldDrafts=drafts.map(x=>({...x}));
 let index=drafts.findIndex(x=>x.id===d.id);
-if(index>=0)drafts[index]=d;else drafts.push(d);
-save();currentDraftId=d.id;render();
+if(index>=0)drafts[index]=d;
+else drafts.push(d);
+if(!save()){drafts=oldDrafts;return;}
+currentDraftId=d.id;
+render();
 alert('Draft saved. Stock and sales are unchanged.');
 }
+
 function loadDraft(did){
-let d=drafts.find(x=>x.id===did);if(!d)return;
+let d=drafts.find(x=>x.id===did);
+if(!d)return;
 if(cart.length&&!confirm('Replace the current bill with this draft?'))return;
-cart=d.items.map(i=>({...i}));document.getElementById('customer').value=d.customer||'';
+cart=d.items.map(i=>({...i}));
+document.getElementById('customer').value=d.customer||'';
+document.getElementById('billStaff').value=d.staffId||'';
 currentDraftId=d.id;editingBillId=null;
 document.getElementById('billHeading').innerText='📝 Completing Draft';
 document.getElementById('editNotice').innerText='This is a draft. Save Bill to complete it.';
 show('billing');
 }
+
 function deleteDraft(did){
 if(!confirm('Delete this draft?'))return;
-drafts=drafts.filter(d=>d.id!==did);if(currentDraftId===did)currentDraftId=null;
-save();render();
+let old=drafts;
+drafts=drafts.filter(d=>d.id!==did);
+if(!save()){drafts=old;return;}
+if(currentDraftId===did)currentDraftId=null;
+render();
 }
+
 function editBill(bid){
-let b=bills.find(x=>x.id===bid);if(!b||b.status==='cancelled')return;
+let b=bills.find(x=>x.id===bid);
+if(!b||b.status==='cancelled')return;
 if(cart.length&&!confirm('Replace current bill with this bill?'))return;
-cart=(b.items||[]).map(i=>({...i}));document.getElementById('customer').value=b.customer||'';
+cart=(b.items||[]).map(i=>({...i}));
+document.getElementById('customer').value=b.customer||'';
+document.getElementById('billStaff').value=b.staffId||'';
+if(!b.staffId&&b.staffName){
+let match=staff.find(s=>s.name===b.staffName);
+document.getElementById('billStaff').value=match?match.id:'';
+}
 editingBillId=b.id;currentDraftId=null;
 document.getElementById('billHeading').innerText='✏️ Edit Existing Bill';
 document.getElementById('editNotice').innerText='Make changes and save. Stock will be adjusted automatically.';
 show('billing');
 }
+
 function deleteBill(bid){
-let b=bills.find(x=>x.id===bid);if(!b)return;
+let b=bills.find(x=>x.id===bid);
+if(!b)return;
 if(!confirm('Delete this bill? Its stock will be restored.'))return;
 if(b.status!=='cancelled')changeStock(b.items||[],1);
-bills=bills.filter(x=>x.id!==bid);save();render();
+let old=bills;
+bills=bills.filter(x=>x.id!==bid);
+if(!save()){bills=old;if(b.status!=='cancelled')changeStock(b.items||[],-1);return;}
+render();
 }
+
 function cancelBill(bid){
-let b=bills.find(x=>x.id===bid);if(!b||b.status==='cancelled')return;
+let b=bills.find(x=>x.id===bid);
+if(!b||b.status==='cancelled')return;
 if(!confirm('Cancel this bill? Stock will be restored and the bill kept in history.'))return;
-changeStock(b.items||[],1);b.status='cancelled';b.cancelledAt=new Date().toISOString();
-cancelled.push({...b});save();render();
+changeStock(b.items||[],1);
+b.status='cancelled';
+b.cancelledAt=new Date().toISOString();
+cancelled.push({...b});
+if(!save()){
+changeStock(b.items||[],-1);
+b.status='paid';
+delete b.cancelledAt;
+cancelled.pop();
+return;
 }
+render();
+}
+
 function startGame(){
 if(gameStart)return alert('Session already running');
 gameRate=Number(document.getElementById('gameRate').value);
 gameStart=Date.now();
 document.getElementById('gameStatus').innerText='Gaming session running';
 document.getElementById('startBtn').disabled=true;
-gameInterval=setInterval(updateTimer,1000);updateTimer();
+gameInterval=setInterval(updateTimer,1000);
+updateTimer();
 }
+
 function updateTimer(){
 if(!gameStart)return;
 let seconds=Math.floor((Date.now()-gameStart)/1000);
 let h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
 document.getElementById('timer').innerText=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
 }
+
 function stopGame(){
 if(!gameStart)return alert('No active session');
 let minutes=Math.max(1,Math.ceil((Date.now()-gameStart)/60000));
@@ -371,19 +642,23 @@ cart.push({name:'Gaming Session ('+minutes+' min)',price:charge,cost:0,qty:1,cat
 document.getElementById('gameStatus').innerText='Session finished. Charge: '+money(charge);
 document.getElementById('timer').innerText='00:00:00';
 document.getElementById('startBtn').disabled=false;
-show('billing');renderCart();
+show('billing');
+renderCart();
 alert('Gaming charge added to bill: '+money(charge));
 }
+
 function addExpense(){
 let name=document.getElementById('expenseName').value.trim();
 let amount=Number(document.getElementById('expenseAmount').value);
 if(!name||amount<=0)return alert('Enter valid expense');
 expenses.push({name,amount,date:new Date().toISOString()});
-save();render();
+if(!save()){expenses.pop();return;}
+render();
 document.getElementById('expenseName').value='';
 document.getElementById('expenseAmount').value='';
 alert('Expense saved');
 }
+
 function render(){
 let now=new Date(),today=now.toDateString();
 let activeBills=bills.filter(b=>b.status!=='cancelled');
@@ -392,41 +667,102 @@ let dailyExpenses=expenses.filter(e=>new Date(e.date).toDateString()===today);
 let income=daily.reduce((s,b)=>s+b.total,0);
 let exp=dailyExpenses.reduce((s,e)=>s+e.amount,0);
 let dayCost=daily.reduce((s,b)=>s+(b.items||[]).reduce((a,i)=>a+(i.cost||0)*i.qty,0),0);
+
 document.getElementById('todayIncome').innerText=money(income);
 document.getElementById('todayExpense').innerText=money(exp);
 document.getElementById('todayProfit').innerText=money(income-dayCost-exp);
 document.getElementById('productCount').innerText=products.length;
-document.getElementById('product').innerHTML='<option value="">Choose item</option><option value="g:60">Gaming - 30 Minutes - ₹60</option><option value="g:100">Gaming - 1 Hour - ₹100</option>'+products.map((p,n)=>`<option value="p:${n}">${safe(p.name)} - ${money(p.price)} (Stock ${p.qty})</option>`).join('');
-document.getElementById('inventory').innerHTML=products.map((p,n)=>`<div class="itemrow"><span>${safe(p.name)}<br><small>${safe(p.category||'Other')} | ${money(p.price)} | Cost ${money(p.cost)} | Stock ${p.qty}</small></span><button class="secondary" onclick="restock(${n})">+ Stock</button></div>`).join('')||'No products yet';
-document.getElementById('expenseList').innerHTML=[...expenses].reverse().slice(0,30).map(e=>`<div class="itemrow"><span>${safe(e.name)}<br><small>${new Date(e.date).toLocaleDateString()}</small></span><b>${money(e.amount)}</b></div>`).join('')||'No expenses';
-document.getElementById('historyList').innerHTML=[...bills].reverse().slice(0,100).map(b=>`<div class="panel"><div class="itemrow"><span><b>${safe(b.customer||'Walk-in')}</b><br><small>${new Date(b.date).toLocaleString()} · ${b.status==='cancelled'?'CANCELLED':'PAID'}</small></span><b>${money(b.total)}</b></div>${b.status==='cancelled'?'<p class="small">Cancelled bill · stock restored</p>':`<button class="secondary" onclick="editBill('${b.id}')">EDIT</button> <button class="secondary" onclick="cancelBill('${b.id}')">CANCEL</button> <button class="danger" onclick="deleteBill('${b.id}')">DELETE</button>`}</div>`).join('')||'No bills yet';
-document.getElementById('draftList').innerHTML=[...drafts].reverse().map(d=>`<div class="itemrow"><span><b>${safe(d.customer||'Walk-in')}</b><br><small>${new Date(d.date).toLocaleString()} · ${money((d.items||[]).reduce((s,i)=>s+i.price*i.qty,0))}</small></span><span><button onclick="loadDraft('${d.id}')">OPEN</button> <button class="danger" onclick="deleteDraft('${d.id}')">X</button></span></div>`).join('')||'No saved drafts';
+
+document.getElementById('product').innerHTML=
+'<option value="">Choose item</option>'+
+'<option value="g:60">Gaming - 30 Minutes - ₹60</option>'+
+'<option value="g:100">Gaming - 1 Hour - ₹100</option>'+
+products.map((p,n)=>`<option value="p:${n}">${safe(p.name)} - ${money(p.price)} (Stock ${p.qty})</option>`).join('');
+
+document.getElementById('billStaff').innerHTML=
+'<option value="">No staff selected</option>'+
+staff.map(s=>`<option value="${safe(s.id)}">${safe(s.name)}</option>`).join('');
+
+document.getElementById('inventory').innerHTML=products.map(p=>
+`<div class="itemrow">
+<span><b>${safe(p.name)}</b><br>
+<small>${safe(p.category||'Other')} | Selling ${money(p.price)} | Cost ${money(p.cost)}<br>
+Stock: <b class="${p.qty<=5?'low':''}">${p.qty}</b> ${p.qty<=5?'<span class="low">LOW STOCK</span>':''}</small></span>
+<span>
+<button class="secondary" onclick="editProduct('${p.id}')">EDIT</button>
+<button onclick="adjustStock('${p.id}')">STOCK</button>
+<button class="danger" onclick="deleteProduct('${p.id}')">DELETE</button>
+</span></div>`
+).join('')||'No products yet';
+
+document.getElementById('staffList').innerHTML=staff.map(s=>
+`<div class="itemrow">
+<span><b>${safe(s.name)}</b></span>
+<span>
+<button class="secondary" onclick="editStaff('${s.id}')">EDIT</button>
+<button class="danger" onclick="deleteStaff('${s.id}')">DELETE</button>
+</span></div>`
+).join('')||'No staff members added yet';
+
+document.getElementById('expenseList').innerHTML=[...expenses].reverse().slice(0,30).map(e=>
+`<div class="itemrow"><span>${safe(e.name)}<br><small>${new Date(e.date).toLocaleDateString()}</small></span><b>${money(e.amount)}</b></div>`
+).join('')||'No expenses';
+
+document.getElementById('historyList').innerHTML=[...bills].reverse().slice(0,100).map(b=>
+`<div class="panel">
+<div class="itemrow">
+<span><b>${safe(b.customer||'Walk-in')}</b><br>
+<small>${new Date(b.date).toLocaleString()} · ${b.status==='cancelled'?'CANCELLED':'PAID'}<br>
+Staff: ${safe(b.staffName||'Not recorded')}</small></span>
+<b>${money(b.total)}</b>
+</div>
+${b.status==='cancelled'?'<p class="small">Cancelled bill · stock restored</p>':`
+<button class="secondary" onclick="editBill('${b.id}')">EDIT</button>
+<button class="secondary" onclick="cancelBill('${b.id}')">CANCEL</button>
+<button class="danger" onclick="deleteBill('${b.id}')">DELETE</button>`}
+</div>`
+).join('')||'No bills yet';
+
+document.getElementById('draftList').innerHTML=[...drafts].reverse().map(d=>
+`<div class="itemrow"><span><b>${safe(d.customer||'Walk-in')}</b><br>
+<small>${new Date(d.date).toLocaleString()} · ${money((d.items||[]).reduce((s,i)=>s+i.price*i.qty,0))}</small></span>
+<span><button onclick="loadDraft('${d.id}')">OPEN</button>
+<button class="danger" onclick="deleteDraft('${d.id}')">X</button></span></div>`
+).join('')||'No saved drafts';
+
 let month=document.getElementById('reportMonth').value||now.toISOString().slice(0,7);
 document.getElementById('reportMonth').value=month;
 let mb=activeBills.filter(b=>b.date.slice(0,7)===month);
 let me=expenses.filter(e=>e.date.slice(0,7)===month);
-let sales=mb.reduce((s,b)=>s+b.total,0),expense=me.reduce((s,e)=>s+e.amount,0);
+let sales=mb.reduce((s,b)=>s+b.total,0);
+let expense=me.reduce((s,e)=>s+e.amount,0);
 let gaming=0,food=0,cost=0;
+
 mb.forEach(b=>(b.items||[]).forEach(i=>{
 if(i.category==='Gaming'||i.name.startsWith('Gaming'))gaming+=i.price*i.qty;
 else food+=i.price*i.qty;
 cost+=(i.cost||0)*i.qty;
 }));
+
 document.getElementById('rSales').innerText=money(sales);
 document.getElementById('rExpenses').innerText=money(expense);
 document.getElementById('rGaming').innerText=money(gaming);
 document.getElementById('rFood').innerText=money(food);
 document.getElementById('rCost').innerText=money(cost);
 document.getElementById('rProfit').innerText=money(sales-cost-expense);
+
 renderCart();
 }
+
 function exportData(){
-let data={products,bills,expenses,drafts,cancelled};
+let data={products,bills,expenses,drafts,cancelled,staff};
 let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-let a=document.createElement('a');let url=URL.createObjectURL(blob);
+let a=document.createElement('a');
+let url=URL.createObjectURL(blob);
 a.href=url;a.download='AAGAMINGCAFE-backup.json';a.click();
 setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
 function importData(){
 let file=document.getElementById('backupFile').files[0];
 if(!file)return alert('Choose a backup file');
@@ -436,13 +772,23 @@ try{
 let d=JSON.parse(reader.result);
 if(!Array.isArray(d.products)||!Array.isArray(d.bills))throw Error();
 if(!confirm('Restore backup? Current data will be replaced.'))return;
-products=d.products;bills=d.bills;expenses=Array.isArray(d.expenses)?d.expenses:[];
-drafts=Array.isArray(d.drafts)?d.drafts:[];cancelled=Array.isArray(d.cancelled)?d.cancelled:[];
+products=d.products;
+bills=d.bills;
+expenses=Array.isArray(d.expenses)?d.expenses:[];
+drafts=Array.isArray(d.drafts)?d.drafts:[];
+cancelled=Array.isArray(d.cancelled)?d.cancelled:[];
+staff=Array.isArray(d.staff)?d.staff:[];
 save();render();alert('Backup restored');
 }catch(e){alert('Invalid backup file');}
 };
 reader.readAsText(file);
 }
+
+// Give older products IDs without changing their existing data.
+products.forEach(p=>{if(!p.id)p.id=id()});
+staff.forEach(s=>{if(!s.id)s.id=id()});
+save();
+
 if('serviceWorker' in navigator){
 window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 }
@@ -450,4 +796,3 @@ render();
 </script>
 </body>
 </html>
-
